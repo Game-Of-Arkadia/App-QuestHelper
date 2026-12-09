@@ -18,6 +18,7 @@ export interface DialogueLine {
   linkedToNext?: boolean;
   isQuestion?: boolean;
   answers?: Answer[];
+  assignedCommands?: AssignedCommand[];
 }
 
 export interface Conversation {
@@ -34,6 +35,7 @@ export interface Quest {
 
 export interface VersionData {
   characters: Character[];
+  customCommands?: CustomCommand[];
   quests: Quest[];
   activeQuestId: string | null;
   activeConversationId: string | null;
@@ -47,4 +49,17 @@ export interface AppData {
   versions: {
     [key: string]: VersionData;
   };
+}
+
+export interface CustomCommand {
+  id: string;
+  name: string;
+  parameterName: string;
+  commands: string[];
+}
+
+export interface AssignedCommand {
+  id: string;
+  commandId: string;
+  value: string;
 }
