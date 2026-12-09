@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { AppData, Character, Conversation, DialogueLine, Answer, Quest, VersionData } from '@/types/dialogue';
+import { AppData, Character, CustomCommand, Conversation, DialogueLine, Answer, Quest, VersionData } from '@/types/dialogue';
 import { generateUUID } from '@/lib/utils';
 
 interface DialogueContextType {
@@ -12,6 +12,9 @@ interface DialogueContextType {
   addCharacter: (character: Omit<Character, 'id'>) => void;
   updateCharacter: (id: string, character: Partial<Character>) => void;
   deleteCharacter: (id: string) => void;
+  addCustomCommand: (command: Omit<CustomCommand, 'id'>) => void;
+  updateCustomCommand: (id: string, command: Partial<CustomCommand>) => void;
+  deleteCustomCommand: (id: string) => void;
   addQuest: (title: string) => void;
   updateQuest: (id: string, updates: Partial<Quest>) => void;
   deleteQuest: (id: string) => void;
@@ -291,6 +294,31 @@ export const DialogueProvider = ({ children }: { children: ReactNode }) => {
         },
       },
     }));
+  };
+
+  const updateCustomCommands = (fn: (list: CustomCommand[]) => CustomCommand[]) => {
+    setData(prev => ({
+      ...prev,
+      versions: {
+        ...prev.versions,
+        [prev.currentVersion]: {
+          ...prev.versions[prev.currentVersion],
+          customCommands: fn(prev.versions[prev.currentVersion].customCommands || []),
+        },
+      },
+    }));
+  };
+
+  const addCustomCommand = (command: Omit<CustomCommand, 'id'>) => {
+    updateCustomCommands(list => [...list, { ...command, id: crypto.randomUUID() }]);
+  };
+
+  const updateCustomCommand = (id: string, updates: Partial<CustomCommand>) => {
+    updateCustomCommands(list => list.map(c => c.id === id ? { ...c, ...updates } : c));
+  };
+
+  const deleteCustomCommand = (id: string) => {
+    updateCustomCommands(list => list.filter(c => c.id !== id));
   };
 
   const addQuest = (title: string) => {
@@ -780,6 +808,9 @@ export const DialogueProvider = ({ children }: { children: ReactNode }) => {
         addCharacter,
         updateCharacter,
         deleteCharacter,
+        addCustomCommand,
+        updateCustomCommand,
+        deleteCustomCommand,
         addQuest,
         updateQuest,
         deleteQuest,
