@@ -9,6 +9,7 @@ import { ArrowUp, ArrowDown, HelpCircle, Trash2 } from 'lucide-react';
 import { DialogueLine } from '@/types/dialogue';
 import { TextPreview } from './TextPreview';
 import { AnswerSection } from './AnswerSection';
+import { CommandSection } from './CommandSection';
 
 interface DraggableLineProps {
   line: DialogueLine;
@@ -146,6 +147,12 @@ export const DraggableLine = ({
             </Label>
           </div>
         </div>
+
+        <CommandSection
+          assigned={line.assignedCommands || []}
+          definitions={currentVersionData.customCommands || []}
+          onChange={(assignedCommands) => onUpdate(line.id, { assignedCommands })}
+        />
 
         {line.isQuestion && activeQuest && (
           <AnswerSection

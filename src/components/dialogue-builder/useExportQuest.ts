@@ -3,6 +3,7 @@ import { toast } from '@/hooks/use-toast';
 import { wrapTextAt } from '@/lib/utils';
 import { Quest, VersionData } from '@/types/dialogue';
 import { MAX_CHAR_PER_LINE } from './constants';
+import { buildPostActionsYaml } from '@/lib/customCommands';
 
 export const useExportQuest = (activeQuest: Quest, currentVersionData: VersionData) => {
   const handleExport = () => {
@@ -35,6 +36,7 @@ export const useExportQuest = (activeQuest: Quest, currentVersionData: VersionDa
         lineArray.forEach((l) => {
           yamlContent += `      - "${l.replace(/"/g, '\\"')}"\n`;
         });
+        yamlContent += buildPostActionsYaml(line.assignedCommands, currentVersionData.customCommands, '    ');
 
         if (nextLineExists && line.linkedToNext !== false) {
           yamlContent += `  "2":\n    "post-actions":\n`;

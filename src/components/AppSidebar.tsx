@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/sidebar';
 import { CharacterList } from './CharacterList';
 import { QuestList } from './QuestList';
+import { CustomCommandList } from './CustomCommandList';
 import arkadiaLogo from '../assets/img/logo.png';
 
 export const AppSidebar = () => (
@@ -46,6 +47,7 @@ export const AppSidebar = () => (
           className="space-y-6 overflow-y-auto flex-1"
         >
           <CharacterList />
+          <CustomCommandList />
           <QuestList />
         </SidebarGroupContent>
 
