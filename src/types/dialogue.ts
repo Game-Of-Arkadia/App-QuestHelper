@@ -62,4 +62,5 @@ export interface AssignedCommand {
   id: string;
   commandId: string;
   value: string;
+  rawCommand?: string;
 }

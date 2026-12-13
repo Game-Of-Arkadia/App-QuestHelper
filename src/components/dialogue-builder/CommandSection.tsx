@@ -16,8 +16,12 @@ export const CommandSection = ({
   onChange,
 }: CommandSectionProps) => {
   const handleAdd = () => {
-    if (definitions.length === 0) return;
-    onChange([...assigned, { id: crypto.randomUUID(), commandId: definitions[0].id, value: '' }]);
+    onChange([...assigned, {
+      id: crypto.randomUUID(),
+      commandId: definitions[0]?.id || '',
+      value: '',
+      rawCommand: definitions.length === 0 ? '' : undefined,
+    }]);
   };
 
   const handleUpdate = (id: string, updates: Partial<AssignedCommand>) => {
@@ -33,6 +37,7 @@ export const CommandSection = ({
       className="space-y-2"
     >
       {assigned.map((item) => {
+        const isCustom = item.rawCommand !== undefined;
         const def = definitions.find((d) => d.id === item.commandId);
         return (
           <div
@@ -43,17 +48,27 @@ export const CommandSection = ({
               className="h-4 w-4 text-muted-foreground flex-shrink-0"
             />
             <Select
-              value={def ? item.commandId : undefined}
-              onValueChange={(commandId) => handleUpdate(item.id, { commandId })}
+              value={isCustom ? '__custom__' : def ? item.commandId : undefined}
+              onValueChange={(commandId) => handleUpdate(item.id, {
+                commandId: commandId === '__custom__' ? '' : commandId,
+                value: '',
+                rawCommand: commandId === '__custom__' ? '' : undefined,
+              })}
             >
               <SelectTrigger
                 className="w-48"
+                aria-label="Command type"
               >
                 <SelectValue
                   placeholder="Missing command"
                 />
               </SelectTrigger>
               <SelectContent>
+              <SelectItem
+                  value="__custom__"
+                >
+                  Custom
+                </SelectItem>
                 {definitions.map((d) => (
                   <SelectItem
                     key={d.id}
@@ -65,10 +80,12 @@ export const CommandSection = ({
               </SelectContent>
             </Select>
             <Input
-              value={item.value}
-              onChange={(e) => handleUpdate(item.id, { value: e.target.value })}
-              placeholder={def ? def.parameterName : 'value'}
-              aria-label="Command parameter"
+              value={isCustom ? item.rawCommand : item.value}
+              onChange={(e) => handleUpdate(item.id, isCustom
+                ? { rawCommand: e.target.value }
+                : { value: e.target.value })}
+              placeholder={isCustom ? 'Enter command to execute' : def ? def.parameterName : 'value'}
+              aria-label={isCustom ? 'Custom command' : 'Command parameter'}
               className="flex-1 font-mono text-sm"
             />
             <Button
@@ -89,8 +106,6 @@ export const CommandSection = ({
         size="sm"
         variant="outline"
         onClick={handleAdd}
-        disabled={definitions.length === 0}
-        title={definitions.length === 0 ? 'Create a custom command first' : undefined}
       >
         <Plus
           className="h-3.5 w-3.5 mr-1.5"

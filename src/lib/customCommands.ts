@@ -14,9 +14,12 @@ export const resolveAssignedCommands = (
   assigned: AssignedCommand[] | undefined,
   definitions: CustomCommand[] | undefined
 ): string[] => {
-  if (!assigned || !definitions) return [];
+  if (!assigned) return [];
   return assigned.flatMap((a) => {
-    const def = definitions.find((d) => d.id === a.commandId);
+    if (a.rawCommand !== undefined) {
+      return a.rawCommand.trim() ? [a.rawCommand] : [];
+    }
+    const def = definitions?.find((d) => d.id === a.commandId);
     return def ? expandCustomCommand(def, a.value) : [];
   });
 };
