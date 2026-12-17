@@ -46,6 +46,8 @@ export interface VersionData {
 
 export interface AppData {
   currentVersion: string;
+  characters: Character[];
+  customCommands?: CustomCommand[];
   versions: {
     [key: string]: VersionData;
   };
