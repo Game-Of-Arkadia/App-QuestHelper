@@ -18,7 +18,7 @@ export const CustomCommandList = () => {
     return null;
   }
 
-  const commands = currentVersionData.customCommands || [];
+  const commands = data.customCommands || [];
 
   const handleAdd = () => {
     setEditingCommand(undefined);

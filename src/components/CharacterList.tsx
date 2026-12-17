@@ -39,7 +39,7 @@ export const CharacterList = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (currentVersionData.characters.length === 1) {
+    if (data.characters.length === 1) {
       toast({ title: 'Cannot delete last character', variant: 'destructive' });
       return;
     }
@@ -74,7 +74,7 @@ export const CharacterList = () => {
       <div
         className="space-y-1"
       >
-        {currentVersionData.characters.map((character) => (
+        {data.characters.map((character) => (
           <div
             key={character.id}
             className="group flex items-start gap-2 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-opacity-50"

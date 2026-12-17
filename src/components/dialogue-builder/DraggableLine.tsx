@@ -87,7 +87,7 @@ export const DraggableLine = ({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {currentVersionData.characters.map((char) => (
+              {data.characters.map((char) => (
                 <SelectItem
                   key={char.id}
                   value={char.id}
@@ -150,7 +150,7 @@ export const DraggableLine = ({
 
         <CommandSection
           assigned={line.assignedCommands || []}
-          definitions={currentVersionData.customCommands || []}
+          definitions={data.customCommands || []}
           onChange={(assignedCommands) => onUpdate(line.id, { assignedCommands })}
         />
 

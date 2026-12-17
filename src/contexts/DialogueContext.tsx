@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AppData, Character, CustomCommand, Conversation, DialogueLine, Answer, Quest, VersionData } from '@/types/dialogue';
 import { generateUUID } from '@/lib/utils';
+import { globalizeResources } from '@/lib/globalResources';
 
 interface DialogueContextType {
   data: AppData;
@@ -119,23 +120,25 @@ const migrateDataIfNeeded = (data: AppData): AppData => {
     const validCurrentVersion =
       data.currentVersion && migratedVersions[data.currentVersion] ? data.currentVersion : fallbackVersion;
 
-    return {
+    return globalizeResources({
       ...data,
       currentVersion: validCurrentVersion,
       versions: migratedVersions,
-    };
+    });
   }
 
   return data;
 };
 
 const getInitialData = (): AppData => {
-  return {
+  return globalizeResources({
     currentVersion: 'v1',
+    characters: [ambiantChar, defaultChar],
+    customCommands: [],
     versions: {
       v1: createDefaultVersionData('Default', VERSION_COLORS[0]),
     },
-  };
+  });
 };
 
 // Default data
@@ -167,7 +170,6 @@ const defaultChar: Character = {
 const createDefaultVersionData = (name: string, color: string): VersionData => {
 
   return {
-    characters: [ambiantChar, defaultChar],
     quests: [defaultQuest],
     activeQuestId: defaultQuest.id,
     activeConversationId: defaultConversation.id,
@@ -179,7 +181,6 @@ const createDefaultVersionData = (name: string, color: string): VersionData => {
 
 const createEmptyVersionData = (name: string, color: string): VersionData => {
   return {
-    characters: [ambiantChar, defaultChar],
     quests: [defaultQuest],
     activeQuestId: defaultQuest.id,
     activeConversationId: null,
@@ -260,52 +261,28 @@ export const DialogueProvider = ({ children }: { children: ReactNode }) => {
   const addCharacter = (character: Omit<Character, 'id'>) => {
     setData(prev => ({
       ...prev,
-      versions: {
-        ...prev.versions,
-        [prev.currentVersion]: {
-          ...prev.versions[prev.currentVersion],
-          characters: [...prev.versions[prev.currentVersion].characters, { ...character, id: crypto.randomUUID() }],
-        },
-      },
+      characters: [...prev.characters, { ...character, id: crypto.randomUUID() }],
     }));
   };
 
   const updateCharacter = (id: string, updates: Partial<Character>) => {
     setData(prev => ({
       ...prev,
-      versions: {
-        ...prev.versions,
-        [prev.currentVersion]: {
-          ...prev.versions[prev.currentVersion],
-          characters: prev.versions[prev.currentVersion].characters.map(c => c.id === id ? { ...c, ...updates } : c),
-        },
-      },
+      characters: prev.characters.map(c => c.id === id ? { ...c, ...updates } : c),
     }));
   };
 
   const deleteCharacter = (id: string) => {
     setData(prev => ({
       ...prev,
-      versions: {
-        ...prev.versions,
-        [prev.currentVersion]: {
-          ...prev.versions[prev.currentVersion],
-          characters: prev.versions[prev.currentVersion].characters.filter(c => c.id !== id),
-        },
-      },
+      characters: prev.characters.filter(c => c.id !== id),
     }));
   };
 
   const updateCustomCommands = (fn: (list: CustomCommand[]) => CustomCommand[]) => {
     setData(prev => ({
       ...prev,
-      versions: {
-        ...prev.versions,
-        [prev.currentVersion]: {
-          ...prev.versions[prev.currentVersion],
-          customCommands: fn(prev.versions[prev.currentVersion].customCommands || []),
-        },
-      },
+      customCommands: fn(prev.customCommands || []),
     }));
   };
 

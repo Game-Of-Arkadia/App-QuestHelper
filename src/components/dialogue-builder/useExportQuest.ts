@@ -1,11 +1,15 @@
 import JSZip from 'jszip';
 import { toast } from '@/hooks/use-toast';
 import { wrapTextAt } from '@/lib/utils';
-import { Quest, VersionData } from '@/types/dialogue';
+import { Character, CustomCommand, Quest } from '@/types/dialogue';
 import { MAX_CHAR_PER_LINE } from './constants';
 import { buildPostActionsYaml } from '@/lib/customCommands';
 
-export const useExportQuest = (activeQuest: Quest, currentVersionData: VersionData) => {
+export const useExportQuest = (
+  activeQuest: Quest,
+  characters: Character[],
+  customCommands?: CustomCommand[]
+) => {
   const handleExport = () => {
     const zip = new JSZip();
     const sanitizedQuestTitle = activeQuest.title.trim().replace(/\s+/g, '_');
@@ -17,7 +21,7 @@ export const useExportQuest = (activeQuest: Quest, currentVersionData: VersionDa
       const convFolder = questFolder!.folder(sanitizedConvTitle);
 
       conv.dialogue.forEach((line, index) => {
-        const character = currentVersionData.characters.find((c) => c.id === line.characterId);
+        const character = characters.find((c) => c.id === line.characterId);
         let characterYaml = character?.yamlConfig || '';
 
         if (line.displayName) {
@@ -36,7 +40,7 @@ export const useExportQuest = (activeQuest: Quest, currentVersionData: VersionDa
         lineArray.forEach((l) => {
           yamlContent += `      - "${l.replace(/"/g, '\\"')}"\n`;
         });
-        yamlContent += buildPostActionsYaml(line.assignedCommands, currentVersionData.customCommands, '    ');
+        yamlContent += buildPostActionsYaml(line.assignedCommands, customCommands, '    ');
 
         if (nextLineExists && line.linkedToNext !== false) {
           yamlContent += `  "2":\n    "post-actions":\n`;

@@ -32,7 +32,8 @@ export const DialogueBuilder = () => {
 
   const { handleExport } = useExportQuest(
     activeQuest!,
-    currentVersionData!
+    data.characters,
+    data.customCommands
   );
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export const DialogueBuilder = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeQuest, activeConversation, currentVersionData?.characters]);
+  }, [activeQuest, activeConversation, data.characters]);
 
   if (!currentVersionData) {
     return (
@@ -74,19 +75,19 @@ export const DialogueBuilder = () => {
       toast({ title: 'You must have selected a conversation before', variant: 'destructive' });
       return;
     }
-    if (currentVersionData.characters.length === 0) {
+    if (data.characters.length === 0) {
       toast({ title: 'You must have at least one character.', variant: 'destructive' });
       return;
     }
 
     const nonAmbiantLines = activeConversation.dialogue.filter((line) => {
-      const char = currentVersionData.characters.find((c) => c.id === line.characterId);
+      const char = data.characters.find((c) => c.id === line.characterId);
       return char?.name.toLowerCase() !== 'ambiant';
     });
     const lastNonAmbiantLine = nonAmbiantLines[nonAmbiantLines.length - 1];
 
     addDialogueLine(activeQuest.id, activeConversation.id, {
-      characterId: lastNonAmbiantLine?.characterId || currentVersionData.characters.find((c) => c.name.toLowerCase() !== 'ambiant')?.id || currentVersionData.characters[0].id,
+      characterId: lastNonAmbiantLine?.characterId || data.characters.find((c) => c.name.toLowerCase() !== 'ambiant')?.id || currentVersionData.characters[0].id,
       displayName: lastNonAmbiantLine?.displayName,
       text: '',
       linkedToNext: true,
@@ -99,7 +100,7 @@ export const DialogueBuilder = () => {
       toast({ title: 'You must have selected a conversation before', variant: 'destructive' });
       return;
     }
-    const ambiantCharacter = currentVersionData.characters.find(
+    const ambiantCharacter = data.characters.find(
       (c) => c.name.toLowerCase() === 'ambiant'
     );
     if (!ambiantCharacter) {
@@ -168,7 +169,7 @@ export const DialogueBuilder = () => {
                 <NoDialogueState />
               ) : (
                 activeConversation.dialogue.map((line, index) => {
-                  const character = currentVersionData.characters.find(
+                  const character = data.characters.find(
                     (c) => c.id === line.characterId
                   );
                   return (
